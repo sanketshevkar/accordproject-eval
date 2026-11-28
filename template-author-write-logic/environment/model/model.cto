@@ -1,0 +1,14 @@
+namespace org.example.dailylatefee@1.0.0
+
+concept TemplateModel {
+  o Double dailyLateFee
+  o Double capAmount
+}
+
+transaction DailyLateFeeRequest {
+  o Integer daysLate
+}
+
+transaction DailyLateFeeResponse {
+  o Double feeDue
+}

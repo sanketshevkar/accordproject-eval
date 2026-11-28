@@ -1,0 +1,17 @@
+{
+  "$class": "org.accordproject.nda@1.0.0.NDAData",
+  "disclosingParty": {
+    "$class": "org.accordproject.nda@1.0.0.Party",
+    "name": "Exercitation sit laboris.",
+    "email": "Amet eiusmod do tempor."
+  },
+  "receivingParty": {
+    "$class": "org.accordproject.nda@1.0.0.PartyInfo",
+    "name": "Sed.",
+    "email": "Sed."
+  },
+  "effectiveDate": "2026-10-20T21:56:29.700+05:30",
+  "termMonths": 43552,
+  "governingLaw": "ENGLAND_AND_WALES",
+  "includeNonSolicitation": false
+}

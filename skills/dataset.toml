@@ -1,0 +1,15 @@
+# Dataset manifest for accordproject/skills
+# Add tasks using: harbor dataset add <org>/<name>
+# Publish using: harbor publish
+
+[dataset]
+name = "accordproject/skills"
+version = "1.0.0"
+description = "Eval dataset for the accordproject concerto-validate skill: fix a Concerto JSON instance with a broken $class so it validates."
+authors = []
+keywords = []
+
+[[tasks]]
+name = "accordproject/concerto-validate"
+digest = "sha256:fe00e753c23815b13208ba38f3ea88d977b56931427adbe0ca1d00477a44c328"
+

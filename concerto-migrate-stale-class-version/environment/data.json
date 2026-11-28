@@ -1,0 +1,9 @@
+{
+  "$class": "org.example.order@1.0.0.Order",
+  "id": "ORD-1",
+  "total": {
+    "$class": "org.example.common@2.0.0.Money",
+    "currencyCode": "USD",
+    "amount": 99.5
+  }
+}

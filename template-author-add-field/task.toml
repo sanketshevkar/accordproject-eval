@@ -1,0 +1,31 @@
+schema_version = "1.4"
+artifacts = []
+
+[task]
+name = "accordproject/template-author-add-field"
+version = "1.0.0"
+description = "Add a new optional field to the latedeliveryandpenalty template model and reference it in the grammar."
+authors = [{ name = "Sanket Shevkar" }]
+keywords = ["accordproject", "template-author", "skill-eval"]
+
+[metadata]
+
+[verifier]
+timeout_sec = 600.0
+collect = []
+
+[verifier.env]
+
+[agent]
+timeout_sec = 600.0
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 600.0
+os = "linux"
+mcp_servers = []
+skills_dir = "/skills"
+
+[environment.env]
+
+[solution.env]

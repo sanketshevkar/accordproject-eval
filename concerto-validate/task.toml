@@ -1,0 +1,31 @@
+schema_version = "1.4"
+artifacts = []
+
+[task]
+name = "accordproject/concerto-validate"
+version = "1.0.0"
+description = "Given a Concerto model and a JSON instance with an invalid $class on a nested concept, diagnose the validation error and fix the instance so it validates, without changing any other data."
+authors = [{ name = "Sanket Shevkar" }]
+keywords = ["accordproject", "concerto", "validation", "skill-eval"]
+
+[metadata]
+
+[verifier]
+timeout_sec = 600.0
+collect = []
+
+[verifier.env]
+
+[agent]
+timeout_sec = 600.0
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 600.0
+os = "linux"
+mcp_servers = []
+skills_dir = "/skills"
+
+[environment.env]
+
+[solution.env]

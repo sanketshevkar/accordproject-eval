@@ -1,0 +1,31 @@
+schema_version = "1.4"
+artifacts = []
+
+[task]
+name = "accordproject/concerto-author-add-concept"
+version = "1.0.0"
+description = "Add a new concept with required and optional properties to an existing Concerto model."
+authors = [{ name = "Sanket Shevkar" }]
+keywords = ["accordproject", "concerto", "authoring", "skill-eval"]
+
+[metadata]
+
+[verifier]
+timeout_sec = 600.0
+collect = []
+
+[verifier.env]
+
+[agent]
+timeout_sec = 600.0
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 600.0
+os = "linux"
+mcp_servers = []
+skills_dir = "/skills"
+
+[environment.env]
+
+[solution.env]
