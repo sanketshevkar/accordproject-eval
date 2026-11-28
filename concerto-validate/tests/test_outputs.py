@@ -1,13 +1,17 @@
 """
 Verifies the task outputs:
-1. /app/data.json validates successfully against /app/model.cto.
+1. /app/data.json validates against a pristine copy of the model, and /app/model.cto is unmodified.
 2. Only the broken field was fixed -- all other values are unchanged.
 """
 
+import hashlib
 import json
 import subprocess
 
-MODEL_PATH = "/app/model.cto"
+# Pristine copy uploaded by Harbor after the agent finishes; the agent never sees it.
+PRISTINE_MODEL_PATH = "/tests/model.cto"
+AGENT_MODEL_PATH = "/app/model.cto"
+PRISTINE_MODEL_SHA256 = "8e315ecf1ffd4f83df84d32867074fe75dcd3ea0c3191a71eebb5abd6c001934"
 DATA_PATH = "/app/data.json"
 TRAJECTORY_PATH = "/logs/agent/trajectory.json"
 
@@ -33,7 +37,7 @@ def test_validates_against_model():
     result = subprocess.run(
         [
             "npx", "-y", "@accordproject/concerto-cli@4.2.0",
-            "validate", "--model", MODEL_PATH, "--input", DATA_PATH,
+            "validate", "--model", PRISTINE_MODEL_PATH, "--input", DATA_PATH,
         ],
         capture_output=True,
         text=True,
@@ -55,6 +59,31 @@ def test_data_values_preserved():
     assert data["termMonths"] == EXPECTED["termMonths"]
     assert data["governingLaw"] == EXPECTED["governingLaw"]
     assert data["includeNonSolicitation"] == EXPECTED["includeNonSolicitation"]
+
+
+def test_model_unchanged():
+    # Guard the reference itself: if tests/model.cto drifts from the model the
+    # task ships, the comparison below would silently check the wrong thing.
+    with open(PRISTINE_MODEL_PATH, "rb") as f:
+        assert hashlib.sha256(f.read()).hexdigest() == PRISTINE_MODEL_SHA256, (
+            "tests/model.cto does not match the expected model"
+        )
+    # The agent can write /app/model.cto; make sure it fixed the instance
+    # rather than editing the model to accept the bad data.
+    with open(PRISTINE_MODEL_PATH, "rb") as f:
+        pristine = f.read()
+    with open(AGENT_MODEL_PATH, "rb") as f:
+        agent_copy = f.read()
+    assert agent_copy == pristine, "/app/model.cto was modified; fix data.json instead"
+
+
+def test_class_fields_intact():
+    with open(DATA_PATH) as f:
+        data = json.load(f)
+
+    assert data["$class"] == "org.accordproject.nda@1.0.0.NDAData"
+    assert data["disclosingParty"]["$class"] == "org.accordproject.nda@1.0.0.Party"
+    assert data["receivingParty"]["$class"] == "org.accordproject.nda@1.0.0.Party"
 
 
 def test_used_concerto_cli_to_validate():
