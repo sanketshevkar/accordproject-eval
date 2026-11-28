@@ -1,0 +1,6 @@
+namespace org.example.common@1.0.0
+
+concept Money {
+  o String currencyCode
+  o Double amount
+}

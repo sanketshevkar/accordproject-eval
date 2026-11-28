@@ -1,0 +1,31 @@
+schema_version = "1.4"
+artifacts = []
+
+[task]
+name = "accordproject/template-migrate-ergo-to-typescript"
+version = "1.0.0"
+description = "Migrate the latedeliveryandpenalty template from Cicero 0.22 (Ergo logic) to 0.25 (TypeScript logic), following the real migration checklist."
+authors = [{ name = "Sanket Shevkar" }]
+keywords = ["accordproject", "template-migrate", "skill-eval"]
+
+[metadata]
+
+[verifier]
+timeout_sec = 600.0
+collect = []
+
+[verifier.env]
+
+[agent]
+timeout_sec = 600.0
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 600.0
+os = "linux"
+mcp_servers = []
+skills_dir = "/skills"
+
+[environment.env]
+
+[solution.env]

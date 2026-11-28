@@ -1,0 +1,16 @@
+rows:
+  - metadata:
+      agent: oracle (reference solution)
+    metrics:
+      reward: 1.0
+    trial_ids:
+      - 336ba7ed-2f69-4d8b-bd26-658c200d0229
+      - 8fe274b2-d148-4365-8476-d7f908249cf0
+      - 36ca9a87-5c63-42f5-8014-1598ea8a8f05
+  - metadata:
+      agent: claude-code (claude-haiku-4-5)
+    metrics:
+      reward: 1.0
+    trial_ids:
+      - f2589aed-fc6c-430c-a171-6d30425757e7
+      - e0068e63-316a-4188-8739-c337fa9fb9c3
