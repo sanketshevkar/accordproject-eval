@@ -4,12 +4,14 @@ Verifies the task outputs:
 2. Only the broken field was fixed -- all other values are unchanged.
 """
 
+import hashlib
 import json
 import subprocess
 
 # Pristine copy uploaded by Harbor after the agent finishes; the agent never sees it.
 PRISTINE_MODEL_PATH = "/tests/model.cto"
 AGENT_MODEL_PATH = "/app/model.cto"
+PRISTINE_MODEL_SHA256 = "8e315ecf1ffd4f83df84d32867074fe75dcd3ea0c3191a71eebb5abd6c001934"
 DATA_PATH = "/app/data.json"
 TRAJECTORY_PATH = "/logs/agent/trajectory.json"
 
@@ -60,6 +62,12 @@ def test_data_values_preserved():
 
 
 def test_model_unchanged():
+    # Guard the reference itself: if tests/model.cto drifts from the model the
+    # task ships, the comparison below would silently check the wrong thing.
+    with open(PRISTINE_MODEL_PATH, "rb") as f:
+        assert hashlib.sha256(f.read()).hexdigest() == PRISTINE_MODEL_SHA256, (
+            "tests/model.cto does not match the expected model"
+        )
     # The agent can write /app/model.cto; make sure it fixed the instance
     # rather than editing the model to accept the bad data.
     with open(PRISTINE_MODEL_PATH, "rb") as f:
