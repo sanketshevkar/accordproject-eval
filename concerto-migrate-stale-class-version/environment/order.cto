@@ -1,0 +1,8 @@
+namespace org.example.order@1.0.0
+
+import org.example.common@1.0.0.{Money}
+
+concept Order {
+  o String id
+  o Money total
+}

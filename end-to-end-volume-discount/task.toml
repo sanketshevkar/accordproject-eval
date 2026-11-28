@@ -1,0 +1,31 @@
+schema_version = "1.4"
+artifacts = []
+
+[task]
+name = "accordproject/end-to-end-volume-discount"
+version = "1.0.0"
+description = "Build a full Accord Project template from a natural-language description of a tiered volume discount clause."
+authors = [{ name = "Sanket Shevkar" }]
+keywords = ["accordproject", "end-to-end", "skill-eval"]
+
+[metadata]
+
+[verifier]
+timeout_sec = 600.0
+collect = []
+
+[verifier.env]
+
+[agent]
+timeout_sec = 600.0
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 600.0
+os = "linux"
+mcp_servers = []
+skills_dir = "/skills"
+
+[environment.env]
+
+[solution.env]
