@@ -1,0 +1,7 @@
+namespace org.example.rental@1.0.0
+
+concept RentalAgreement {
+  o Double monthlyRent
+  o Double securityDeposit
+  o String tenantName
+}
