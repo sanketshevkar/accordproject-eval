@@ -1,6 +1,6 @@
 """
 Verifies the task outputs:
-1. /app/data.json validates successfully against /app/model.cto.
+1. /app/data.json validates against a pristine copy of the model, and /app/model.cto is unmodified.
 2. governingLaw is now a valid enum value (not necessarily the original one).
 3. All other field values are unchanged.
 4. The agent's trajectory shows it actually ran concerto-cli validate.
@@ -9,7 +9,9 @@ Verifies the task outputs:
 import json
 import subprocess
 
-MODEL_PATH = "/app/model.cto"
+# Pristine copy uploaded by Harbor after the agent finishes; the agent never sees it.
+PRISTINE_MODEL_PATH = "/tests/model.cto"
+AGENT_MODEL_PATH = "/app/model.cto"
 DATA_PATH = "/app/data.json"
 TRAJECTORY_PATH = "/logs/agent/trajectory.json"
 
@@ -34,7 +36,7 @@ def test_validates_against_model():
     result = subprocess.run(
         [
             "npx", "-y", "@accordproject/concerto-cli@4.2.0",
-            "validate", "--model", MODEL_PATH, "--input", DATA_PATH,
+            "validate", "--model", PRISTINE_MODEL_PATH, "--input", DATA_PATH,
         ],
         capture_output=True,
         text=True,
@@ -61,6 +63,25 @@ def test_other_values_preserved():
     assert data["effectiveDate"] == EXPECTED["effectiveDate"]
     assert data["termMonths"] == EXPECTED["termMonths"]
     assert data["includeNonSolicitation"] == EXPECTED["includeNonSolicitation"]
+
+
+def test_model_unchanged():
+    # The agent can write /app/model.cto; make sure it fixed the instance
+    # rather than editing the model to accept the bad data.
+    with open(PRISTINE_MODEL_PATH, "rb") as f:
+        pristine = f.read()
+    with open(AGENT_MODEL_PATH, "rb") as f:
+        agent_copy = f.read()
+    assert agent_copy == pristine, "/app/model.cto was modified; fix data.json instead"
+
+
+def test_class_fields_intact():
+    with open(DATA_PATH) as f:
+        data = json.load(f)
+
+    assert data["$class"] == "org.accordproject.nda@1.0.0.NDAData"
+    assert data["disclosingParty"]["$class"] == "org.accordproject.nda@1.0.0.Party"
+    assert data["receivingParty"]["$class"] == "org.accordproject.nda@1.0.0.Party"
 
 
 def test_used_concerto_cli_to_validate():

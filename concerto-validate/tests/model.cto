@@ -1,0 +1,24 @@
+namespace org.accordproject.nda@1.0.0
+
+enum GoverningLaw {
+  o NEW_YORK
+  o CALIFORNIA
+  o DELAWARE
+  o ENGLAND_AND_WALES
+}
+
+concept Party {
+  o String name
+  o String email
+  o String registeredAddress optional
+}
+
+concept NDAData {
+  o Party disclosingParty
+  o Party receivingParty
+  o DateTime effectiveDate
+  o Integer termMonths
+  o GoverningLaw governingLaw
+  o String[] permittedPurposes optional
+  o Boolean includeNonSolicitation default=false
+}
