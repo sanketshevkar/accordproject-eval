@@ -1,0 +1,91 @@
+"""
+Verifies the task outputs:
+1. model/clause.cto still parses (including its remote imports) and TemplateModel
+   has the new optional expeditedShippingDiscountPercentage: Double field.
+2. TemplateModel's other properties are untouched.
+3. text/grammar.tem.md references {{expeditedShippingDiscountPercentage}} inside
+   an {{#if ...}} guard (matching the existing conditional style in the file).
+4. The agent's trajectory shows it actually ran concerto-cli parse.
+"""
+
+import json
+import subprocess
+
+MODEL_PATH = "/app/model/clause.cto"
+GRAMMAR_PATH = "/app/text/grammar.tem.md"
+TRAJECTORY_PATH = "/logs/agent/trajectory.json"
+
+EXPECTED_EXISTING_PROPS = {
+    "buyer": ("String", False),
+    "seller": ("String", False),
+    "forceMajeure": ("Boolean", False),
+    "penaltyDuration": ("Duration", False),
+    "penaltyPercentage": ("Double", False),
+    "capPercentage": ("Double", False),
+    "termination": ("Duration", False),
+    "fractionalPart": ("TemporalUnit", False),
+}
+
+
+def parse_model():
+    result = subprocess.run(
+        [
+            "npx", "-y", "@accordproject/concerto-cli@4.2.0",
+            "parse", "--model", MODEL_PATH, "--all",
+        ],
+        capture_output=True,
+        text=True,
+        timeout=120,
+    )
+    assert result.returncode == 0, f"parse failed:\n{result.stdout}\n{result.stderr}"
+    metamodel = json.loads(result.stdout.strip().splitlines()[-1])
+    for model in metamodel["models"]:
+        for decl in model.get("declarations", []):
+            if decl.get("name") == "TemplateModel":
+                return decl
+    raise AssertionError("TemplateModel declaration not found")
+
+
+def prop_type(prop):
+    return prop.get("type", {}).get("name") if "type" in prop else prop["$class"].split(".")[-1].replace("Property", "")
+
+
+def test_new_field_added_correctly():
+    decl = parse_model()
+    props = {p["name"]: p for p in decl["properties"]}
+    assert "expeditedShippingDiscountPercentage" in props, "New field not found on TemplateModel"
+    new_prop = props["expeditedShippingDiscountPercentage"]
+    assert prop_type(new_prop) == "Double"
+    assert new_prop.get("isOptional") is True
+
+
+def test_existing_fields_untouched():
+    decl = parse_model()
+    props = {p["name"]: p for p in decl["properties"]}
+    for name, (expected_type, expected_optional) in EXPECTED_EXISTING_PROPS.items():
+        assert name in props, f"{name} missing from TemplateModel"
+        assert prop_type(props[name]) == expected_type, f"{name} type changed"
+        assert props[name].get("isOptional", False) == expected_optional, f"{name} optionality changed"
+
+
+def test_grammar_references_new_field_in_guard():
+    with open(GRAMMAR_PATH) as f:
+        grammar = f.read()
+    assert "{{#if expeditedShippingDiscountPercentage}}" in grammar
+    assert "{{expeditedShippingDiscountPercentage}}" in grammar
+    assert "{{/if}}" in grammar
+
+
+def test_used_concerto_cli_to_parse():
+    with open(TRAJECTORY_PATH) as f:
+        trajectory = json.load(f)
+
+    for step in trajectory.get("steps", []):
+        for tool_call in step.get("tool_calls") or []:
+            args_text = json.dumps(tool_call.get("arguments", {}))
+            if "concerto-cli" in args_text and "parse" in args_text:
+                return
+
+    raise AssertionError(
+        f"No tool call in {TRAJECTORY_PATH} ran concerto-cli parse."
+    )
