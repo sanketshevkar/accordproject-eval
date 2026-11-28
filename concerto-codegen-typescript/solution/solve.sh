@@ -12,7 +12,7 @@ const fs = require("fs");
 const pkgPath = "/app/package.json";
 const pkg = JSON.parse(fs.readFileSync(pkgPath));
 pkg.scripts = pkg.scripts || {};
-pkg.scripts["generate:types"] = "concerto-cli compile --model model.cto --target typescript --output src/generated";
+pkg.scripts["generate:types"] = "npx -y @accordproject/concerto-cli@4.2.0 compile --model model.cto --target typescript --output src/generated";
 fs.writeFileSync(pkgPath, JSON.stringify(pkg, null, 2));
 '
 
