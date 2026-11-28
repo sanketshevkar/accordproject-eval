@@ -1,0 +1,9 @@
+metadata:
+  agent: oracle (reference solution)
+metrics:
+  reward: 1.0
+  cost_usd: 0.0
+  input_tokens: 0
+  output_tokens: 0
+  cache_tokens: 0
+  duration_sec: 54.16

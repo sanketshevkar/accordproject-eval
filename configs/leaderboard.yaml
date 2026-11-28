@@ -1,0 +1,61 @@
+# Harbor Hub leaderboard create config.
+# Run: harbor hub leaderboard create --config <this-file>
+
+# Dataset package selector. Use package as an org/name slug, or replace it with package_id as a UUID. Do not provide both.
+package: accordproject/skills
+
+# Optional dataset-version allowlist. IDs and refs may be combined.
+# Omit both fields to use all versions that exist when the leaderboard
+# is created; set both to [] for none.
+# Versions published later are never added automatically.
+# dataset_version_ids:
+#   - 00000000-0000-0000-0000-000000000000
+# dataset_version_refs:
+#   - latest
+
+# Leaderboard identity. name is the stable lowercase slug; title is shown in the UI; description is optional; visibility is public or private.
+name: baseline
+title: Accord Project Skills Baseline
+description: Baseline leaderboard for agents evaluated on Accord Project skill tasks.
+visibility: public
+
+# Optional JSON-Schema-style docs for submitted leaderboard rows. metadata_schema describes each row's metadata object, and metrics_schema describes each row's metrics object. These schemas define the expected structure of rows submitted to the leaderboard and returned from leaderboard-read as rows[].metadata and rows[].metrics. The leaderboard submitter populates metadata and metrics; metadata is typically derived from trial.lock fields, while metrics are typically aggregated from trial results. Column and ranking accessors should point at fields described here. For example, metadata.agent is read from a submitted row like {metadata: {agent: ...}}.
+metadata_schema:
+  type: object
+  properties:
+    agent:
+      type: string
+      description: Displayed agent name
+metrics_schema:
+  type: object
+  properties:
+    reward:
+      type: number
+      description: Primary score used for ranking
+
+# Display columns are ordered left-to-right in the Hub table. Each column selects one value from rows[].metadata or rows[].metrics, controls how Hub renders that value, and is returned from leaderboard-read under leaderboard.columns so other clients can render the same table. Each column object accepts:
+# - id: stable column key, unique within this leaderboard.
+# - header: visible table header text.
+# - accessor: canonical value path used for sorting. Must point to metadata.* or metrics.* on submitted rows, e.g. metadata.agent reads row.metadata.agent and metrics.reward reads row.metrics.reward.
+# - type: formatter for accessor. Allowed values: text, number, boolean, date, markdown, link. link accepts either a string URL or {url: <url>, label: <label>}.
+# - display_accessor: optional alternate value path used for rendering the cell while accessor remains the canonical/sort value.
+# - display_type: optional formatter for display_accessor. Same allowed values as type: text, number, boolean, date, markdown, link. link supports both string URLs and {url: <url>, label: <label>}.
+# - align: optional horizontal alignment. Allowed values: left, center, right.
+# - description: optional human-readable note about the column.
+# - enable_sorting: optional boolean; false disables header sorting for this column.
+columns:
+- id: agent
+  header: Agent
+  accessor: metadata.agent
+  type: text
+- id: reward
+  header: Reward
+  accessor: metrics.reward
+  type: number
+  align: right
+
+# Ranking rules are evaluated in order. accessor must point to metadata.* or metrics.*. direction is asc or desc; nulls is optional: first or last.
+rank_by:
+- accessor: metrics.reward
+  direction: desc
+  nulls: last

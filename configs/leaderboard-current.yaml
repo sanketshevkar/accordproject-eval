@@ -1,0 +1,76 @@
+leaderboard_id: e9c993c4-b818-460d-ae24-d04e3059b664
+package: accordproject/skills
+name: baseline
+expected_updated_at: '2026-10-20T17:46:45.783212+00:00'
+title: Accord Project Skills Baseline
+description: Baseline leaderboard for agents evaluated on Accord Project skill tasks.
+visibility: public
+metadata_schema:
+  type: object
+  properties:
+    agent:
+      type: string
+      description: Displayed agent name
+metrics_schema:
+  type: object
+  properties:
+    reward:
+      type: number
+      description: Primary score used for ranking
+    cost_usd:
+      type: number
+      description: Mean cost per trial in USD
+    input_tokens:
+      type: number
+      description: Mean input tokens per trial
+    output_tokens:
+      type: number
+      description: Mean output tokens per trial
+    cache_tokens:
+      type: number
+      description: Mean cached tokens per trial
+    duration_sec:
+      type: number
+      description: Mean wall-clock duration per trial, in seconds
+columns:
+- id: agent
+  type: text
+  header: Agent
+  accessor: metadata.agent
+- id: reward
+  type: number
+  align: right
+  header: Reward
+  accessor: metrics.reward
+- id: cost_usd
+  type: number
+  align: right
+  header: Cost (USD)
+  accessor: metrics.cost_usd
+- id: input_tokens
+  type: number
+  align: right
+  header: Input Tokens
+  accessor: metrics.input_tokens
+- id: output_tokens
+  type: number
+  align: right
+  header: Output Tokens
+  accessor: metrics.output_tokens
+- id: cache_tokens
+  type: number
+  align: right
+  header: Cached Tokens
+  accessor: metrics.cache_tokens
+- id: duration_sec
+  type: number
+  align: right
+  header: Duration (s)
+  accessor: metrics.duration_sec
+rank_by:
+- nulls: last
+  accessor: metrics.reward
+  direction: desc
+dataset_version_ids:
+- a607c5e5-b818-4488-8f78-c2cb8b7e3a58
+- 24c4462b-aab0-460e-b937-20e9fbd57a89
