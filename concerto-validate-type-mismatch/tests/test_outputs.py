@@ -1,7 +1,7 @@
 """
 Verifies the task outputs:
 1. /app/data.json validates against a pristine copy of the model, and /app/model.cto is unmodified.
-2. governingLaw is now a valid enum value (not necessarily the original one).
+2. termMonths is now a real integer (not the original string).
 3. All other field values are unchanged.
 4. The agent's trajectory shows it actually ran concerto-cli validate.
 """
@@ -18,8 +18,6 @@ PRISTINE_MODEL_SHA256 = "8e315ecf1ffd4f83df84d32867074fe75dcd3ea0c3191a71eebb5ab
 DATA_PATH = "/app/data.json"
 TRAJECTORY_PATH = "/logs/agent/trajectory.json"
 
-VALID_GOVERNING_LAWS = {"NEW_YORK", "CALIFORNIA", "DELAWARE", "ENGLAND_AND_WALES"}
-
 EXPECTED = {
     "disclosingParty": {
         "name": "Exercitation sit laboris.",
@@ -30,7 +28,7 @@ EXPECTED = {
         "email": "Sed.",
     },
     "effectiveDate": "2026-10-20T21:56:29.700+05:30",
-    "termMonths": 43552,
+    "governingLaw": "ENGLAND_AND_WALES",
     "includeNonSolicitation": False,
 }
 
@@ -49,10 +47,14 @@ def test_validates_against_model():
     assert "Input is valid" in output, f"Validation did not pass. Output:\n{output}"
 
 
-def test_governing_law_is_valid_enum_value():
+def test_term_months_is_integer_with_original_value():
     with open(DATA_PATH) as f:
         data = json.load(f)
-    assert data["governingLaw"] in VALID_GOVERNING_LAWS
+    value = data["termMonths"]
+    assert isinstance(value, int) and not isinstance(value, bool), (
+        f"termMonths should be a JSON integer, got {value!r}"
+    )
+    assert value == 43552
 
 
 def test_other_values_preserved():
@@ -64,7 +66,7 @@ def test_other_values_preserved():
     assert data["receivingParty"]["name"] == EXPECTED["receivingParty"]["name"]
     assert data["receivingParty"]["email"] == EXPECTED["receivingParty"]["email"]
     assert data["effectiveDate"] == EXPECTED["effectiveDate"]
-    assert data["termMonths"] == EXPECTED["termMonths"]
+    assert data["governingLaw"] == EXPECTED["governingLaw"]
     assert data["includeNonSolicitation"] == EXPECTED["includeNonSolicitation"]
 
 
