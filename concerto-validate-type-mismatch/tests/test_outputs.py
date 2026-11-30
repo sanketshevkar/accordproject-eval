@@ -8,6 +8,7 @@ Verifies the task outputs:
 
 import hashlib
 import json
+import re
 import subprocess
 
 # Pristine copy uploaded by Harbor after the agent finishes; the agent never sees it.
@@ -98,10 +99,13 @@ def test_used_concerto_cli_to_validate():
 
     for step in trajectory.get("steps", []):
         for tool_call in step.get("tool_calls") or []:
-            args_text = json.dumps(tool_call.get("arguments", {}))
-            if "concerto-cli" in args_text and "validate" in args_text:
+            command = tool_call.get("arguments", {}).get("command", "")
+            if re.search(
+                r"concerto-cli(?:@[\w.\-]+)?\s+(?:[\w-]+\s+)*validate\b", command
+            ):
                 return
 
     raise AssertionError(
-        f"No tool call in {TRAJECTORY_PATH} ran concerto-cli validate."
+        f"No tool call in {TRAJECTORY_PATH} ran a real 'concerto-cli ... validate' invocation "
+        "(found only loose substring matches, if any)."
     )
