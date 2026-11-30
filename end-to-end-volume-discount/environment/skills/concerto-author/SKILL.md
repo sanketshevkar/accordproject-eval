@@ -33,5 +33,5 @@ Help users author and edit [Concerto](https://github.com/accordproject/concerto)
 ## Out of scope
 
 - Generating code from a model → use `concerto-codegen`
-- Validating JSON instances → use `concerto-validate`
+- Validating JSON instances → run `npx -y @accordproject/concerto-cli@4.2.0 validate --model <model.cto> --input <data.json>` (the `concerto-validate` skill is not bundled in this task)
 - Migrating across Concerto major versions → use `concerto-migrate`

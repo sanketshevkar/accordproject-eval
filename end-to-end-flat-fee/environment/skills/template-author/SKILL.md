@@ -54,4 +54,4 @@ my-template/
 ## Related skills
 
 - Authoring the model → use `concerto-author` for the `.cto` work
-- Validating sample data → use `concerto-validate`
+- Validating sample data → run `npx -y @accordproject/concerto-cli@4.2.0 validate --model <model.cto> --input <sample.json>` (the `concerto-validate` skill is not bundled in this task)
