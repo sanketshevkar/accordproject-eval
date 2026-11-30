@@ -5,7 +5,7 @@ introspecting the Order concept:
 2. Order.totalPrice exists, required, and resolves to org.example.common@1.0.0.Money.
 3. Order's pre-existing fields are untouched.
 4. common.cto was not modified.
-5. The agent's trajectory shows it actually ran concerto-cli parse.
+5. The agent's trajectory shows it actually ran a semantic concerto-cli check (compile or validate; parse is syntax-only).
 """
 
 import json
@@ -93,7 +93,7 @@ def test_common_cto_not_modified():
     assert content == ORIGINAL_COMMON_CTO, "common.cto should not have been modified"
 
 
-def test_used_concerto_cli_to_parse():
+def test_used_concerto_cli_to_check_model():
     with open(TRAJECTORY_PATH) as f:
         trajectory = json.load(f)
 
@@ -101,11 +101,11 @@ def test_used_concerto_cli_to_parse():
         for tool_call in step.get("tool_calls") or []:
             command = tool_call.get("arguments", {}).get("command", "")
             if re.search(
-                r"concerto-cli(?:@[\w.\-]+)?\s+(?:[\w-]+\s+)*parse\b", command
+                r"concerto-cli(?:@[\w.\-]+)?\s+(?:[\w-]+\s+)*(?:compile|validate)\b", command
             ):
                 return
 
     raise AssertionError(
-        f"No tool call in {TRAJECTORY_PATH} ran a real 'concerto-cli ... parse' invocation "
+        f"No tool call in {TRAJECTORY_PATH} ran a real 'concerto-cli ... compile|validate' invocation "
         "(found only loose substring matches, if any)."
     )

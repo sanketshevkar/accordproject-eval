@@ -28,7 +28,7 @@ cat > /logs/agent/trajectory.json <<'EOF'
           "tool_call_id": "call_1",
           "function_name": "bash",
           "arguments": {
-            "command": "npx @accordproject/concerto-cli parse --model /app/common.cto /app/order.cto"
+            "command": "npx @accordproject/concerto-cli compile --target typescript --output /tmp/concerto-check --model /app/common.cto /app/order.cto"
           }
         }
       ]

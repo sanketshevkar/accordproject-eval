@@ -95,7 +95,7 @@ def test_used_concerto_cli_to_parse():
         for tool_call in step.get("tool_calls") or []:
             command = tool_call.get("arguments", {}).get("command", "")
             if re.search(
-                r"concerto-cli(?:@[\w.\-]+)?\s+(?:[\w-]+\s+)*parse\b", command
+                r"concerto-cli(?:@[\w.\-]+)?\s+(?:[\w-]+\s+)*(?:parse|compile|validate)\b", command
             ):
                 return
 

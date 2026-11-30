@@ -6,7 +6,7 @@ Verifies the task outputs:
    a default value into the populated output -- proving it's truly optional,
    not just defaulted.
 4. name/email are untouched.
-5. The agent's trajectory shows it actually ran concerto-cli parse.
+5. The agent's trajectory shows it actually ran a semantic concerto-cli check (compile or validate; parse is syntax-only).
 """
 
 import json
@@ -97,7 +97,7 @@ def test_omitted_middle_name_is_not_defaulted():
     )
 
 
-def test_used_concerto_cli_to_parse():
+def test_used_concerto_cli_to_check_model():
     with open(TRAJECTORY_PATH) as f:
         trajectory = json.load(f)
 
@@ -105,11 +105,11 @@ def test_used_concerto_cli_to_parse():
         for tool_call in step.get("tool_calls") or []:
             command = tool_call.get("arguments", {}).get("command", "")
             if re.search(
-                r"concerto-cli(?:@[\w.\-]+)?\s+(?:[\w-]+\s+)*parse\b", command
+                r"concerto-cli(?:@[\w.\-]+)?\s+(?:[\w-]+\s+)*(?:compile|validate)\b", command
             ):
                 return
 
     raise AssertionError(
-        f"No tool call in {TRAJECTORY_PATH} ran a real 'concerto-cli ... parse' invocation "
+        f"No tool call in {TRAJECTORY_PATH} ran a real 'concerto-cli ... compile|validate' invocation "
         "(found only loose substring matches, if any)."
     )
