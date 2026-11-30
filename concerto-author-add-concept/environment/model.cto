@@ -1,0 +1,7 @@
+namespace org.example.procurement@1.0.0
+
+concept PurchaseOrder {
+  o String id
+  o String buyerName
+  o Double totalAmount
+}

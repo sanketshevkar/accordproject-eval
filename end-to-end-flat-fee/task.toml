@@ -1,0 +1,31 @@
+schema_version = "1.4"
+artifacts = []
+
+[task]
+name = "accordproject/end-to-end-flat-fee"
+version = "1.0.0"
+description = "Build a full Accord Project template (model, grammar, logic) from a natural-language clause description: a flat late-delivery fee."
+authors = [{ name = "Sanket Shevkar" }]
+keywords = ["accordproject", "end-to-end", "skill-eval"]
+
+[metadata]
+
+[verifier]
+timeout_sec = 600.0
+collect = []
+
+[verifier.env]
+
+[agent]
+timeout_sec = 600.0
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 600.0
+os = "linux"
+mcp_servers = []
+skills_dir = "/skills"
+
+[environment.env]
+
+[solution.env]
