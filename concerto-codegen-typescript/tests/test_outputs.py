@@ -4,16 +4,18 @@ Verifies the task outputs:
 2. The generated TypeScript compiles cleanly (tsc --noEmit).
 3. The generated interface has the expected fields (spot check -- generated
    code's shape is fully determined by concerto-cli, not agent creativity).
-4. package.json has a generate:types script that re-runs the compile.
+4. package.json has a generate:types script that actually runs and re-generates the types.
 5. The agent's trajectory shows it actually ran concerto-cli compile.
 """
 
 import glob
 import json
+import shutil
 import subprocess
 
 GENERATED_DIR = "/app/src/generated"
 PACKAGE_JSON_PATH = "/app/package.json"
+MODEL_PATH = "/app/model.cto"
 TRAJECTORY_PATH = "/logs/agent/trajectory.json"
 
 
@@ -54,9 +56,29 @@ def test_package_json_has_generate_script():
 
     scripts = pkg.get("scripts", {})
     assert "generate:types" in scripts, "package.json is missing a generate:types script"
-    script = scripts["generate:types"]
-    assert "concerto-cli" in script
-    assert "compile" in script
+    assert "compile" in scripts["generate:types"]
+
+
+def test_generate_script_actually_runs(tmp_path):
+    # A substring check can't catch a script that points at a binary that
+    # doesn't exist (the published binary is `concerto`, not `concerto-cli`),
+    # so run it for real in a scratch copy of the project.
+    shutil.copy(PACKAGE_JSON_PATH, tmp_path / "package.json")
+    shutil.copy(MODEL_PATH, tmp_path / "model.cto")
+
+    result = subprocess.run(
+        ["npm", "run", "generate:types"],
+        cwd=tmp_path,
+        capture_output=True,
+        text=True,
+        timeout=180,
+    )
+    assert result.returncode == 0, (
+        f"npm run generate:types failed:\n{result.stdout}\n{result.stderr}"
+    )
+    assert glob.glob(str(tmp_path / "src" / "generated" / "*nda*.ts")), (
+        "generate:types did not produce the nda TypeScript file"
+    )
 
 
 def test_used_concerto_cli_to_compile():
