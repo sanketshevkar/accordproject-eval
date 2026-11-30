@@ -1,10 +1,12 @@
 """
 Verifies the scaffolded template:
 1. model/model.cto parses and defines TemplateModel.flatFee (Double, required).
-2. text/grammar.tem.md references {{flatFee}}.
-3. text/sample.json validates against the model.
-4. package.json has the required accordproject metadata.
-5. The agent's trajectory shows it actually ran concerto-cli parse.
+2. model/model.cto also defines FlatFeeRequest.isLate (Boolean, required) and
+   FlatFeeResponse.feeDue (Double, required).
+3. text/grammar.tem.md references {{flatFee}}.
+4. text/sample.json validates against the model.
+5. package.json has the required accordproject metadata.
+6. The agent's trajectory shows it actually ran concerto-cli parse.
 """
 
 import json
@@ -24,9 +26,19 @@ try {
   const mm = new ModelManager();
   mm.addCTOModel(fs.readFileSync(process.argv[1], "utf8"), process.argv[1]);
   mm.validateModelFiles();
-  const decl = mm.getType("org.example.flatfee@1.0.0.TemplateModel");
-  const prop = decl.getProperty("flatFee");
-  console.log(JSON.stringify({ ok: true, type: prop.getType(), optional: prop.isOptional() }));
+
+  function describe(typeName, propName) {
+    const decl = mm.getType(typeName);
+    const prop = decl.getProperty(propName);
+    return { type: prop.getType(), optional: prop.isOptional() };
+  }
+
+  console.log(JSON.stringify({
+    ok: true,
+    flatFee: describe("org.example.flatfee@1.0.0.TemplateModel", "flatFee"),
+    isLate: describe("org.example.flatfee@1.0.0.FlatFeeRequest", "isLate"),
+    feeDue: describe("org.example.flatfee@1.0.0.FlatFeeResponse", "feeDue"),
+  }));
 } catch (e) {
   console.log(JSON.stringify({ ok: false, error: e.message }));
 }
@@ -47,8 +59,22 @@ def run_introspection():
 def test_model_defines_flat_fee():
     info = run_introspection()
     assert info["ok"], f"Model failed to load: {info.get('error')}"
-    assert info["type"] == "Double"
-    assert info["optional"] is False
+    assert info["flatFee"]["type"] == "Double"
+    assert info["flatFee"]["optional"] is False
+
+
+def test_model_defines_flat_fee_request():
+    info = run_introspection()
+    assert info["ok"], f"Model failed to load: {info.get('error')}"
+    assert info["isLate"]["type"] == "Boolean"
+    assert info["isLate"]["optional"] is False
+
+
+def test_model_defines_flat_fee_response():
+    info = run_introspection()
+    assert info["ok"], f"Model failed to load: {info.get('error')}"
+    assert info["feeDue"]["type"] == "Double"
+    assert info["feeDue"]["optional"] is False
 
 
 def test_grammar_references_flat_fee():
