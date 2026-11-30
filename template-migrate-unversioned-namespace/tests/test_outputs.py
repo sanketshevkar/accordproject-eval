@@ -3,7 +3,8 @@ Verifies the task outputs:
 1. Template.fromDirectory() no longer throws.
 2. The namespace is properly versioned.
 3. draft() still works end-to-end against the real sample data (confirms the
-   fix didn't just silence the error while breaking something else).
+   fix didn't just silence the error while breaking something else), and
+   renders the buyer/seller names rather than raw resource URIs.
 4. Nothing else in clause.cto changed.
 """
 
@@ -85,3 +86,8 @@ const fs = require("fs");
     out = json.loads(result.stdout.strip().splitlines()[-1])
     assert out["ok"], f"draft() fails after the fix: {out.get('error')}"
     assert "10.5%" in out["draft"]
+    # buyer/seller are plain String fields; the draft must render the names,
+    # not raw Party resource URIs left over from an older model version.
+    assert "resource:" not in out["draft"], f"draft embeds a raw resource URI:\n{out['draft']}"
+    assert "Dan (the Seller)" in out["draft"]
+    assert "Steve (the Buyer)" in out["draft"]
