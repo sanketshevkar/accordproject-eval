@@ -1,0 +1,7 @@
+namespace org.example.customer@1.0.0
+
+concept Customer {
+  o String name
+  o String middleName default=""
+  o String email
+}
