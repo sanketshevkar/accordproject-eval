@@ -4,11 +4,13 @@ Verifies the task outputs:
    has the new optional expeditedShippingDiscountPercentage: Double field.
 2. TemplateModel's other properties are untouched.
 3. text/grammar.tem.md references {{expeditedShippingDiscountPercentage}} inside
-   an {{#if ...}} guard (matching the existing conditional style in the file).
+   its OWN {{#if expeditedShippingDiscountPercentage}} ... {{/if}} guard (matching
+   the existing conditional style in the file), not just three loose substrings.
 4. The agent's trajectory shows it actually ran concerto-cli parse.
 """
 
 import json
+import re
 import subprocess
 
 MODEL_PATH = "/app/model/clause.cto"
@@ -71,9 +73,18 @@ def test_existing_fields_untouched():
 def test_grammar_references_new_field_in_guard():
     with open(GRAMMAR_PATH) as f:
         grammar = f.read()
-    assert "{{#if expeditedShippingDiscountPercentage}}" in grammar
-    assert "{{expeditedShippingDiscountPercentage}}" in grammar
-    assert "{{/if}}" in grammar
+
+    guard_match = re.search(
+        r"\{\{#if expeditedShippingDiscountPercentage\}\}(.*?)\{\{/if\}\}",
+        grammar,
+        re.DOTALL,
+    )
+    assert guard_match, (
+        "No {{#if expeditedShippingDiscountPercentage}} ... {{/if}} guard found"
+    )
+    assert "{{expeditedShippingDiscountPercentage}}" in guard_match.group(1), (
+        "expeditedShippingDiscountPercentage is not referenced inside its own guard"
+    )
 
 
 def test_used_concerto_cli_to_parse():
