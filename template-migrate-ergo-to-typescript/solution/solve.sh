@@ -59,13 +59,25 @@ mkdir -p "$T/logic"
 cat > "$T/logic/logic.ts" <<'EOF'
 type DurationLike = { amount: number; unit: string };
 
-function durationToDays(duration: DurationLike): number {
-  switch (duration.unit) {
-    case "days": return duration.amount;
-    case "weeks": return duration.amount * 7;
-    case "hours": return duration.amount / 24;
-    default: throw new Error(`Cannot convert ${duration.unit} to days`);
+const SECONDS_PER_UNIT: Record<string, number> = {
+  seconds: 1,
+  minutes: 60,
+  hours: 60 * 60,
+  days: 60 * 60 * 24,
+  weeks: 60 * 60 * 24 * 7,
+};
+
+function durationToSeconds(duration: DurationLike): number {
+  const perUnit = SECONDS_PER_UNIT[duration.unit];
+  if (perUnit === undefined) {
+    throw new Error(`Unknown TemporalUnit ${duration.unit}`);
   }
+  return duration.amount * perUnit;
+}
+
+// Ergo's durationAs(..., days): Long arithmetic, so the result is truncated to whole days.
+function durationToDays(duration: DurationLike): number {
+  return Math.trunc(durationToSeconds(duration) / SECONDS_PER_UNIT.days);
 }
 
 // @ts-ignore
@@ -90,14 +102,14 @@ class LateDeliveryAndPenaltyLogic extends TemplateLogic<any> {
       };
     }
 
-    const diffDays = (now.getTime() - agreed.getTime()) / (1000 * 60 * 60 * 24);
-    const penaltyDurationDays = durationToDays(data.penaltyDuration);
-    const diffRatio = diffDays / penaltyDurationDays;
-    const penalty = diffRatio * (data.penaltyPercentage / 100.0) * request.goodsValue;
-    const cap = (data.capPercentage / 100.0) * request.goodsValue;
-    const capped = Math.min(penalty, cap);
-    const terminationDays = durationToDays(data.termination);
-    const buyerMayTerminate = diffDays > terminationDays;
+    // Ergo: diffDurationAs(now, agreed, days) -- whole seconds, then truncated to whole days.
+    const diffSeconds = Math.trunc((now.getTime() - agreed.getTime()) / 1000);
+    const diffDays = Math.trunc(diffSeconds / SECONDS_PER_UNIT.days);
+    // Ergo: divideDuration(diff, penaltyDuration) -- ratio of the two durations in seconds.
+    const diffRatio = (diffDays * SECONDS_PER_UNIT.days) / durationToSeconds(data.penaltyDuration);
+    const penalty = diffRatio * data.penaltyPercentage / 100.0 * request.goodsValue;
+    const capped = Math.min(penalty, data.capPercentage / 100.0 * request.goodsValue);
+    const buyerMayTerminate = diffDays > durationToDays(data.termination);
 
     const event = {
       $class: "io.clause.latedeliveryandpenalty@0.1.0.PaymentObligationEvent",
