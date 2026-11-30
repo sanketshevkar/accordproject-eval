@@ -10,6 +10,7 @@ const path = "'"$T"'/package.json";
 const pkg = JSON.parse(fs.readFileSync(path));
 pkg.accordproject.runtime = "typescript";
 pkg.accordproject.cicero = "^0.25.0";
+pkg.accordproject.template = "clause";
 delete pkg.devDependencies;
 delete pkg.scripts;
 fs.writeFileSync(path, JSON.stringify(pkg, null, 4));

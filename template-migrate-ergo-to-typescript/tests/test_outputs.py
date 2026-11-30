@@ -1,6 +1,6 @@
 """
 Verifies the Ergo -> TypeScript migration against the real checklist:
-1. package.json updated (runtime, cicero range, cucumber removed).
+1. package.json updated (runtime, cicero range, template type, cucumber removed).
 2. model/clause.cto: versioned namespace, TemplateModel extends Clause with
    @template, an event declaration exists.
 3. logic/logic.ts computes the same results as the original Ergo formula,
@@ -24,6 +24,9 @@ def test_package_json_updated():
     ap = pkg["accordproject"]
     assert ap.get("runtime") == "typescript"
     assert re.match(r"^\^0\.25", ap.get("cicero", "")), f"cicero range not 0.25: {ap.get('cicero')}"
+    assert ap.get("template") == "clause", (
+        f"accordproject.template must be 'clause' since TemplateModel extends Clause, got {ap.get('template')!r}"
+    )
     assert "cucumber" not in pkg.get("devDependencies", {})
     assert "cucumber-js" not in json.dumps(pkg.get("scripts", {}))
 
@@ -61,6 +64,23 @@ def test_template_model_extends_clause_with_template_decorator():
     assert decl.get("superType", {}).get("name") == "Clause", "TemplateModel does not extend Clause"
     decorator_names = [dec.get("name") for dec in decl.get("decorators", [])]
     assert "template" in decorator_names, "TemplateModel is missing the @template decorator"
+
+
+def test_manifest_template_type_matches_model_supertype():
+    # Cicero decides contract-vs-clause from accordproject.template; it must agree
+    # with the supertype of the @template declaration or Template.fromDirectory
+    # can reject the pair ("No concrete extending type for ...").
+    with open(f"{T}/package.json") as f:
+        declared = json.load(f)["accordproject"]["template"]
+    supertype = None
+    for model in parse_model()["models"]:
+        for d in model.get("declarations", []):
+            if d.get("name") == "TemplateModel":
+                supertype = d.get("superType", {}).get("name")
+    assert supertype is not None, "TemplateModel has no supertype"
+    assert declared == supertype.lower(), (
+        f"package.json template={declared!r} but TemplateModel extends {supertype}"
+    )
 
 
 def test_event_declaration_exists():

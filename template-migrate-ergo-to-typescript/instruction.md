@@ -1,6 +1,6 @@
 The template at `/app/latedeliveryandpenalty` is a Cicero 0.22 template with Ergo logic (`logic/logic.ergo`). Migrate it to Cicero 0.25's TypeScript runtime, following the Category A (has logic, stateless) migration steps:
 
-1. **`package.json`**: set `accordproject.runtime` to `"typescript"`, `accordproject.cicero` to `"^0.25.0"`, remove the `devDependencies`/`scripts.test` cucumber entries.
+1. **`package.json`**: set `accordproject.runtime` to `"typescript"`, `accordproject.cicero` to `"^0.25.0"`, `accordproject.template` to `"clause"` (the migrated `TemplateModel` extends `Clause`), remove the `devDependencies`/`scripts.test` cucumber entries.
 2. **`model/clause.cto`**:
    - Version the namespace: `io.clause.latedeliveryandpenalty@0.1.0`.
    - Update imports to the versioned, selective form (see the migration guide for the exact mappings) — only import what's used.
