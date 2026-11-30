@@ -4,7 +4,7 @@ artifacts = []
 [task]
 name = "accordproject/concerto-validate-type-mismatch"
 version = "1.0.0"
-description = "Given a Concerto model and a JSON instance with a type mismatch, diagnose the validation error and fix it."
+description = "Given a Concerto model and a JSON instance where a scalar field has the wrong type (a string where an Integer is expected), diagnose the validation error and fix it."
 authors = [{ name = "Sanket Shevkar" }]
 keywords = ["accordproject", "concerto", "validation", "skill-eval"]
 
