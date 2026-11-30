@@ -10,6 +10,7 @@ Verifies the task outputs:
 
 import glob
 import json
+import re
 import shutil
 import subprocess
 
@@ -87,10 +88,13 @@ def test_used_concerto_cli_to_compile():
 
     for step in trajectory.get("steps", []):
         for tool_call in step.get("tool_calls") or []:
-            args_text = json.dumps(tool_call.get("arguments", {}))
-            if "concerto-cli" in args_text and "compile" in args_text:
+            command = tool_call.get("arguments", {}).get("command", "")
+            if re.search(
+                r"concerto-cli(?:@[\w.\-]+)?\s+(?:[\w-]+\s+)*compile\b", command
+            ):
                 return
 
     raise AssertionError(
-        f"No tool call in {TRAJECTORY_PATH} ran concerto-cli compile."
+        f"No tool call in {TRAJECTORY_PATH} ran a real 'concerto-cli ... compile' invocation "
+        "(found only loose substring matches, if any)."
     )

@@ -10,6 +10,7 @@ introspecting decorators (not a text diff):
 """
 
 import json
+import re
 import subprocess
 
 MODEL_PATH = "/app/model.cto"
@@ -80,10 +81,13 @@ def test_used_concerto_cli_to_parse():
 
     for step in trajectory.get("steps", []):
         for tool_call in step.get("tool_calls") or []:
-            args_text = json.dumps(tool_call.get("arguments", {}))
-            if "concerto-cli" in args_text and "parse" in args_text:
+            command = tool_call.get("arguments", {}).get("command", "")
+            if re.search(
+                r"concerto-cli(?:@[\w.\-]+)?\s+(?:[\w-]+\s+)*parse\b", command
+            ):
                 return
 
     raise AssertionError(
-        f"No tool call in {TRAJECTORY_PATH} ran concerto-cli parse."
+        f"No tool call in {TRAJECTORY_PATH} ran a real 'concerto-cli ... parse' invocation "
+        "(found only loose substring matches, if any)."
     )
