@@ -4,7 +4,9 @@ Verifies the Ergo -> TypeScript migration against the real checklist:
 2. model/clause.cto: versioned namespace, TemplateModel extends Clause with
    @template, an event declaration exists.
 3. logic/logic.ts computes the same results as the original Ergo formula,
-   run directly via tsx (stub TemplateLogic, dynamic import, call trigger).
+   run directly via tsx (stub TemplateLogic, dynamic import, call trigger),
+   including Ergo's whole-day truncation at duration boundaries and every
+   TemporalUnit (seconds, minutes, hours, days, weeks).
 4. request.json $class updated to the versioned namespace.
 5. Legacy files (logic.ergo, test/*.feature, .cucumber.js) removed.
 """
@@ -14,6 +16,8 @@ import os
 import re
 import subprocess
 import tempfile
+
+import pytest
 
 T = "/app/latedeliveryandpenalty"
 
@@ -74,6 +78,7 @@ def test_event_declaration_exists():
 
 
 RUNNER_TEMPLATE = r"""
+{freeze}
 (global as any).TemplateLogic = class TemplateLogic<T> {{
   async trigger(data: T, request: any): Promise<any> {{ return {{}}; }}
 }};
@@ -101,8 +106,23 @@ MODEL = {
 }
 
 
-def run_trigger(model: dict, request: dict) -> dict:
+FREEZE_TEMPLATE = """
+const RealDate = Date;
+const FIXED_NOW = new RealDate("{now}").getTime();
+class FrozenDate extends RealDate {{
+  constructor(...args: any[]) {{
+    if (args.length === 0) {{ super(FIXED_NOW); }} else {{ super(...(args as [any])); }}
+  }}
+  static now() {{ return FIXED_NOW; }}
+}}
+(global as any).Date = FrozenDate;
+"""
+
+
+def run_trigger(model: dict, request: dict, now: str | None = None) -> dict:
+    # `now` freezes the clock inside the runner so boundary cases are exact.
     script = RUNNER_TEMPLATE.format(
+        freeze=FREEZE_TEMPLATE.format(now=now) if now else "",
         logic_path=f"{T}/logic/logic.ts",
         data=json.dumps(model),
         request=json.dumps(request),
@@ -161,6 +181,99 @@ def test_throws_if_delivery_date_in_future():
         "goodsValue": 1000,
     })
     assert not out["ok"], "Expected trigger() to throw for a future agreedDelivery date"
+
+
+NOW = "2026-06-01T12:00:00.000Z"
+DAY = 24 * 60 * 60
+
+
+def agreed_ago(seconds: float) -> str:
+    from datetime import datetime, timedelta
+    now = datetime.fromisoformat(NOW.replace("Z", "+00:00"))
+    return (now - timedelta(seconds=seconds)).isoformat()
+
+
+def terminate_at(termination: dict, late_seconds: float) -> bool:
+    model = {**MODEL, "forceMajeure": False, "termination": termination}
+    out = run_trigger(model, {
+        "forceMajeure": False,
+        "agreedDelivery": agreed_ago(late_seconds),
+        "goodsValue": 1000,
+    }, now=NOW)
+    assert out["ok"], out.get("error")
+    return out["result"]["result"]["buyerMayTerminate"]
+
+
+def test_termination_threshold_truncates_to_whole_days_like_ergo():
+    # Ergo's diffDurationAs(..., days) truncates, so 60 days + 2 seconds is still
+    # 60 whole days, which is NOT > 60 -- unlike raw millisecond division.
+    days60 = {"amount": 60, "unit": "days"}
+    assert terminate_at(days60, 60 * DAY + 2) is False
+    assert terminate_at(days60, 60 * DAY) is False
+    assert terminate_at(days60, 61 * DAY) is True
+    assert terminate_at(days60, 61 * DAY - 1) is False
+
+
+def test_penalty_uses_whole_days_like_ergo():
+    # 14.9 days late counts as 14 whole days: 14/7 = 2 -> 2 * 10.5% * 1000 = 210.
+    model = {**MODEL, "forceMajeure": False}
+    for late in (14 * DAY, int(14.9 * DAY)):
+        out = run_trigger(model, {
+            "forceMajeure": False,
+            "agreedDelivery": agreed_ago(late),
+            "goodsValue": 1000,
+        }, now=NOW)
+        assert out["ok"], out.get("error")
+        assert out["result"]["result"]["penalty"] == pytest.approx(210.0)
+        assert out["result"]["events"][0]["amount"] == pytest.approx(210.0)
+
+
+def test_penalty_is_capped():
+    model = {**MODEL, "forceMajeure": False}
+    out = run_trigger(model, {
+        "forceMajeure": False,
+        "agreedDelivery": agreed_ago(70 * DAY),
+        "goodsValue": 1000,
+    }, now=NOW)
+    assert out["ok"], out.get("error")
+    assert out["result"]["result"]["penalty"] == pytest.approx(550.0)
+
+
+@pytest.mark.parametrize("duration", [
+    {"amount": 7, "unit": "days"},
+    {"amount": 1, "unit": "weeks"},
+    {"amount": 168, "unit": "hours"},
+    {"amount": 10080, "unit": "minutes"},
+    {"amount": 604800, "unit": "seconds"},
+])
+def test_penalty_duration_supports_every_temporal_unit(duration):
+    # All of these are 7 days, so 14 days late must give the same 210 penalty.
+    model = {**MODEL, "forceMajeure": False, "penaltyDuration": duration}
+    out = run_trigger(model, {
+        "forceMajeure": False,
+        "agreedDelivery": agreed_ago(14 * DAY),
+        "goodsValue": 1000,
+    }, now=NOW)
+    assert out["ok"], f"{duration}: {out.get('error')}"
+    assert out["result"]["result"]["penalty"] == pytest.approx(210.0)
+
+
+@pytest.mark.parametrize("termination", [
+    {"amount": 2, "unit": "days"},
+    {"amount": 48, "unit": "hours"},
+    {"amount": 2880, "unit": "minutes"},
+    {"amount": 172800, "unit": "seconds"},
+])
+def test_termination_supports_every_temporal_unit(termination):
+    # All of these are 2 days: 3 days late may terminate, exactly 2 days late may not.
+    assert terminate_at(termination, 3 * DAY) is True
+    assert terminate_at(termination, 2 * DAY) is False
+
+
+def test_termination_in_weeks():
+    two_weeks = {"amount": 2, "unit": "weeks"}
+    assert terminate_at(two_weeks, 15 * DAY) is True
+    assert terminate_at(two_weeks, 14 * DAY) is False
 
 
 def test_request_json_class_updated():

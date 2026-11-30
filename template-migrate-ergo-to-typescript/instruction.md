@@ -12,3 +12,5 @@ The template at `/app/latedeliveryandpenalty` is a Cicero 0.22 template with Erg
 5. **Delete** `logic/logic.ergo`, `test/*.feature`, and `.cucumber.js`.
 
 Use the template-migrate skill for the exact translation rules.
+
+Behavioral fidelity: Ergo's `diffDurationAs(now, agreed, days)` and `durationAs` use whole-number arithmetic, so the lateness is truncated to whole days before it is compared against the termination threshold or divided by `penaltyDuration`. Durations may use any `TemporalUnit` (`seconds`, `minutes`, `hours`, `days`, `weeks`).
