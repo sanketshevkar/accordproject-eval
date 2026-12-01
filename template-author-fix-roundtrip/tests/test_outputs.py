@@ -26,7 +26,7 @@ const {{ Template }} = require("@accordproject/cicero-core");
 const fs = require("fs");
 (async () => {{
   try {{
-    const template = await Template.fromDirectory("{TEMPLATE_DIR}");
+    const template = await Template.fromDirectory("{TEMPLATE_DIR}", {{ offline: true }});
     const processor = new TemplateArchiveProcessor(template);
     const data = JSON.parse(fs.readFileSync("{TEMPLATE_DIR}/sample.json"));
     data.penaltyPercentage = process.argv[1] !== undefined ? Number(process.argv[1]) : data.penaltyPercentage;
