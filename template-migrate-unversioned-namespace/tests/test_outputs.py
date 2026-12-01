@@ -53,7 +53,7 @@ def test_template_loads():
 const {{ Template }} = require("@accordproject/cicero-core");
 (async () => {{
   try {{
-    await Template.fromDirectory("{TEMPLATE_DIR}");
+    await Template.fromDirectory("{TEMPLATE_DIR}", {{ offline: true }});
     console.log(JSON.stringify({{ ok: true }}));
   }} catch (e) {{
     console.log(JSON.stringify({{ ok: false, error: e.message }}));
@@ -72,7 +72,7 @@ const {{ Template }} = require("@accordproject/cicero-core");
 const fs = require("fs");
 (async () => {{
   try {{
-    const template = await Template.fromDirectory("{TEMPLATE_DIR}");
+    const template = await Template.fromDirectory("{TEMPLATE_DIR}", {{ offline: true }});
     const processor = new TemplateArchiveProcessor(template);
     const data = JSON.parse(fs.readFileSync("{TEMPLATE_DIR}/sample.json"));
     const draft = await processor.draft(data, "markdown", {{}});
