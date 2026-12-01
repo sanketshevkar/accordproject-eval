@@ -6,4 +6,4 @@ COPY model/ /app/model/
 COPY text/ /app/text/
 COPY skills/ /skills/
 
-RUN npm install @accordproject/concerto-core@3
+RUN npm install @accordproject/concerto-core@5.2.1

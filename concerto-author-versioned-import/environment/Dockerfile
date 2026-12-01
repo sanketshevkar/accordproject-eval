@@ -6,4 +6,4 @@ COPY common.cto /app/common.cto
 COPY order.cto /app/order.cto
 COPY skills/ /skills/
 
-RUN npm install @accordproject/concerto-core@3
+RUN npm install @accordproject/concerto-core@5.2.1
