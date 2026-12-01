@@ -9,6 +9,7 @@ introspecting the Order concept:
 """
 
 import json
+import os
 import re
 import subprocess
 
@@ -94,6 +95,9 @@ def test_common_cto_not_modified():
 
 
 def test_used_concerto_cli_to_check_model():
+    if not os.path.exists(TRAJECTORY_PATH):
+        raise AssertionError(f"No trajectory file found at {TRAJECTORY_PATH}.")
+
     with open(TRAJECTORY_PATH) as f:
         trajectory = json.load(f)
 

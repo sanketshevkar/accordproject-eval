@@ -10,6 +10,7 @@ Verifies the task outputs:
 
 import glob
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -83,6 +84,9 @@ def test_generate_script_actually_runs(tmp_path):
 
 
 def test_used_concerto_cli_to_compile():
+    if not os.path.exists(TRAJECTORY_PATH):
+        raise AssertionError(f"No trajectory file found at {TRAJECTORY_PATH}.")
+
     with open(TRAJECTORY_PATH) as f:
         trajectory = json.load(f)
 

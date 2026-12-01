@@ -1,13 +1,32 @@
 """
 Verifies the task outputs:
-1. /app/data.json validates against a pristine copy of the model, and /app/model.cto is unmodified.
+1. /app/data.json validates against a pristine copy of the model.
 2. Only the broken field was fixed -- all other values are unchanged.
+3. /app/model.cto itself was not modified (byte-for-byte, via checksum).
+4. The $class fields on data.json's nested objects are intact (not tampered
+   with to dodge the fix, e.g. by renaming/removing a type on the model).
+5. The agent's trajectory shows it actually ran concerto-cli validate.
 """
 
 import hashlib
 import json
+import os
 import re
 import subprocess
+import time
+
+def _run_npx_with_retry(args, **kwargs):
+    """Retries an npx invocation up to 3 times on a nonzero exit code, since a
+    transient network failure fetching the package looks identical to any
+    other subprocess failure here."""
+    attempt = None
+    for _ in range(3):
+        attempt = subprocess.run(args, **kwargs)
+        if attempt.returncode == 0:
+            return attempt
+        time.sleep(2)
+    return attempt
+
 
 # Pristine copy uploaded by Harbor after the agent finishes; the agent never sees it.
 PRISTINE_MODEL_PATH = "/tests/model.cto"
@@ -35,7 +54,7 @@ EXPECTED = {
 def test_validates_against_model():
     # concerto-cli always exits 0, even on invalid input -- the pass/fail
     # signal is only in the printed "Input is valid" / "Input is invalid" message.
-    result = subprocess.run(
+    result = _run_npx_with_retry(
         [
             "npx", "-y", "@accordproject/concerto-cli@4.2.0",
             "validate", "--model", PRISTINE_MODEL_PATH, "--input", DATA_PATH,
@@ -91,6 +110,9 @@ def test_used_concerto_cli_to_validate():
     # Confirms the agent actually followed the concerto-validate skill's
     # prescribed approach (running the CLI) rather than fixing the $class
     # by inspection/guessing alone.
+    if not os.path.exists(TRAJECTORY_PATH):
+        raise AssertionError(f"No trajectory file found at {TRAJECTORY_PATH}.")
+
     with open(TRAJECTORY_PATH) as f:
         trajectory = json.load(f)
 

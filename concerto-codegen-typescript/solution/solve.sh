@@ -3,9 +3,7 @@ set -euo pipefail
 
 mkdir -p /app/src/generated
 
-GEN_CMD="npx -y @accordproject/concerto-cli@4.2.0 compile --model /app/model.cto --target typescript --output /app/src/generated"
-
-eval "$GEN_CMD"
+npx -y @accordproject/concerto-cli@4.2.0 compile --model /app/model.cto --target typescript --output /app/src/generated
 
 node -e '
 const fs = require("fs");
