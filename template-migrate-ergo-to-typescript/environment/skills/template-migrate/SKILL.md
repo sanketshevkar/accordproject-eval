@@ -188,7 +188,7 @@ npx @accordproject/concerto compile \
   --output logic/generated
 ```
 
-Install globally to use Cocnerto CLI directly: `npm install -g @accordproject/concerto-cli`
+Install globally to use Concerto CLI directly: `npm install -g @accordproject/concerto-cli`
 
 Re-run whenever `model/model.cto` changes.
 

@@ -4,4 +4,4 @@ Add a new **optional** `Double` property named `expeditedShippingDiscountPercent
 
 Then add a sentence to `/app/text/grammar.tem.md`, guarded by `{{#if expeditedShippingDiscountPercentage}} ... {{/if}}` (matching the existing `{{#if forceMajeure}}` style already in the file), stating that the penalty is reduced by `{{expeditedShippingDiscountPercentage}}%` if expedited shipping was used.
 
-Do not change any other property, and do not modify `logic.ts`.
+Do not change any other property.

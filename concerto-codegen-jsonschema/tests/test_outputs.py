@@ -8,13 +8,14 @@ Verifies the task outputs:
 
 import glob
 import json
+import os
 import re
 
 TRAJECTORY_PATH = "/logs/agent/trajectory.json"
 
 
 def load_schema():
-    matches = glob.glob("/app/schemas/*.json") + glob.glob("/app/schemas/**/*.json", recursive=True)
+    matches = glob.glob("/app/schemas/**/*.json", recursive=True)
     assert matches, "No generated JSON Schema file found under /app/schemas"
     with open(matches[0]) as f:
         return json.load(f)
@@ -49,6 +50,9 @@ def test_nda_data_definition_present():
 
 
 def test_used_concerto_cli_to_compile():
+    if not os.path.exists(TRAJECTORY_PATH):
+        raise AssertionError(f"No trajectory file found at {TRAJECTORY_PATH}.")
+
     with open(TRAJECTORY_PATH) as f:
         trajectory = json.load(f)
 

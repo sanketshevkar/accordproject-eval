@@ -7,13 +7,28 @@ Verifies the task outputs:
 """
 
 import json
+import os
 import re
 import subprocess
+import time
 
 COMMON_PATH = "/app/common.cto"
 ORDER_PATH = "/app/order.cto"
 DATA_PATH = "/app/data.json"
 TRAJECTORY_PATH = "/logs/agent/trajectory.json"
+
+
+def _run_npx_with_retry(args, **kwargs):
+    """Retries an npx invocation up to 3 times on a nonzero exit code, since a
+    transient network failure fetching the package looks identical to any
+    other subprocess failure here."""
+    attempt = None
+    for _ in range(3):
+        attempt = subprocess.run(args, **kwargs)
+        if attempt.returncode == 0:
+            return attempt
+        time.sleep(2)
+    return attempt
 
 ORIGINAL_COMMON_CTO = """namespace org.example.common@1.0.0
 
@@ -35,7 +50,7 @@ concept Order {
 
 
 def test_validates_against_models():
-    result = subprocess.run(
+    result = _run_npx_with_retry(
         [
             "npx", "-y", "@accordproject/concerto-cli@4.2.0",
             "validate", "--model", COMMON_PATH, ORDER_PATH, "--input", DATA_PATH,
@@ -66,6 +81,9 @@ def test_other_data_values_preserved():
 
 
 def test_used_concerto_cli_to_validate():
+    if not os.path.exists(TRAJECTORY_PATH):
+        raise AssertionError(f"No trajectory file found at {TRAJECTORY_PATH}.")
+
     with open(TRAJECTORY_PATH) as f:
         trajectory = json.load(f)
 

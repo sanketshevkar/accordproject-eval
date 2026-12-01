@@ -15,9 +15,23 @@ import json
 import os
 import re
 import subprocess
+import time
 import tempfile
 
 import pytest
+
+def _run_npx_with_retry(args, **kwargs):
+    """Retries an npx invocation up to 3 times on a nonzero exit code, since a
+    transient network failure fetching the package looks identical to any
+    other subprocess failure here."""
+    attempt = None
+    for _ in range(3):
+        attempt = subprocess.run(args, **kwargs)
+        if attempt.returncode == 0:
+            return attempt
+        time.sleep(2)
+    return attempt
+
 
 T = "/app/latedeliveryandpenalty"
 
@@ -36,7 +50,7 @@ def test_package_json_updated():
 
 
 def parse_model():
-    result = subprocess.run(
+    result = _run_npx_with_retry(
         [
             "npx", "-y", "@accordproject/concerto-cli@4.2.0",
             "parse", "--model", f"{T}/model/clause.cto", "--all",

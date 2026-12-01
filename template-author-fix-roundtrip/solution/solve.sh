@@ -2,6 +2,10 @@
 set -euo pipefail
 
 sed -i 's/{{penaltyPercentaje}}/{{penaltyPercentage}}/' /app/latedeliveryandpenalty/text/grammar.tem.md
+grep -q '{{penaltyPercentage}}' /app/latedeliveryandpenalty/text/grammar.tem.md || {
+  echo "sed did not fix penaltyPercentaje -> penaltyPercentage in grammar.tem.md" >&2
+  exit 1
+}
 
 mkdir -p /logs/agent
 cat > /logs/agent/trajectory.json <<'EOF'

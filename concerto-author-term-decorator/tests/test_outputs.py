@@ -10,10 +10,10 @@ introspecting decorators (not a text diff):
 """
 
 import json
+import os
 import re
 import subprocess
 
-MODEL_PATH = "/app/model.cto"
 TRAJECTORY_PATH = "/logs/agent/trajectory.json"
 
 INTROSPECT_SCRIPT = r"""
@@ -76,6 +76,9 @@ def test_property_types_unchanged():
 
 
 def test_used_concerto_cli_to_check_model():
+    if not os.path.exists(TRAJECTORY_PATH):
+        raise AssertionError(f"No trajectory file found at {TRAJECTORY_PATH}.")
+
     with open(TRAJECTORY_PATH) as f:
         trajectory = json.load(f)
 

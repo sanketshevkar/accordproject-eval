@@ -2,6 +2,10 @@
 set -euo pipefail
 
 sed -i 's/  o TemporalUnit fractionalPart/  o TemporalUnit fractionalPart\n  o Double expeditedShippingDiscountPercentage optional/' /app/model/clause.cto
+grep -q 'o Double expeditedShippingDiscountPercentage optional' /app/model/clause.cto || {
+  echo "sed did not add expeditedShippingDiscountPercentage to clause.cto" >&2
+  exit 1
+}
 
 cat >> /app/text/grammar.tem.md <<'EOF'
 
